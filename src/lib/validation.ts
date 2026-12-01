@@ -3,7 +3,6 @@ import {
   getQuote,
   isCategoryId,
   minimumNoticeHours,
-  places,
   timeWindows,
   type CategoryId,
 } from "@/data/vflight";
@@ -35,12 +34,12 @@ function checkEmail(email: string, errors: Errors) {
 export type Booking = {
   category: CategoryId;
   optionId: string;
-  outsideRadius: boolean;
   extraHours: number;
   name: string;
   email: string;
   phone: string;
-  area: string;
+  /** Suburb label; empty for sessions at our base. The server resolves it to a travel fee. */
+  suburb: string;
   address: string;
   preferredDate: string;
   timeWindow: string;
@@ -56,21 +55,20 @@ export function validateBooking(input: unknown): Result<Booking> {
   const name = text(raw, "name");
   const email = text(raw, "email");
   const phone = text(raw, "phone");
-  const area = text(raw, "area");
+  const suburb = text(raw, "suburb");
   const address = text(raw, "address");
   const preferredDate = text(raw, "preferredDate");
   const timeWindow = text(raw, "timeWindow");
   const notes = text(raw, "notes");
 
   const option = isCategoryId(category) ? categories[category].options.find((o) => o.id === optionId) : undefined;
-  const place = option?.mobile ? places.find((p) => p.name === area) : undefined;
-  // The surcharge always follows the chosen area; it is never accepted from the client.
-  const outsideRadius = place?.outside ?? false;
 
-  if (!isCategoryId(category) || !getQuote(category, optionId, outsideRadius, extraHours)) {
+  if (!isCategoryId(category) || !getQuote(category, optionId, false, extraHours)) {
     errors.optionId = "Choose a session option.";
   }
-  if (option?.mobile && !place) errors.area = "Choose the area where we should set up.";
+  if (option?.mobile && (!suburb || suburb.length > 100)) {
+    errors.suburb = "Choose your suburb from the list.";
+  }
   if (name.length < 2 || name.length > 100) errors.name = "Enter your full name.";
   checkEmail(email, errors);
   if (!PHONE.test(phone)) errors.phone = "Enter a valid phone number.";
@@ -94,12 +92,11 @@ export function validateBooking(input: unknown): Result<Booking> {
     data: {
       category,
       optionId,
-      outsideRadius,
       extraHours,
       name,
       email,
       phone,
-      area: place?.name ?? "",
+      suburb: option?.mobile ? suburb : "",
       address,
       preferredDate,
       timeWindow,

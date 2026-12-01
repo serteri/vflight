@@ -190,27 +190,8 @@ export const videos = {
   joy: { id: "1064633032", hash: "448fb59cea", title: "Joy flight video", ratio: "wide" },
 } satisfies Record<string, Video>;
 
-/* ---------- Service area map ---------- */
+/* ---------- Service area ---------- */
 
 export const cbd = { lat: -27.4698, lon: 153.0251 };
-
-/**
- * Service areas offered when booking. `outside` decides the travel surcharge;
- * the coordinates are approximate and only place the marker on the map.
- */
-export const places = [
-  { name: "Brisbane CBD", lat: -27.4698, lon: 153.0251, outside: false },
-  { name: "Mitchelton", lat: -27.417, lon: 152.978, outside: false },
-  { name: "Redcliffe", lat: -27.23, lon: 153.1, outside: false },
-  { name: "Cleveland", lat: -27.527, lon: 153.265, outside: false },
-  { name: "Ipswich", lat: -27.614, lon: 152.76, outside: false },
-  { name: "Beenleigh", lat: -27.715, lon: 153.2, outside: false },
-  { name: "Logan", lat: -27.639, lon: 153.109, outside: false },
-  { name: "North Lakes", lat: -27.224, lon: 153.017, outside: false },
-  { name: "Caboolture", lat: -27.085, lon: 152.951, outside: true },
-  { name: "Gold Coast / Southport", lat: -27.967, lon: 153.4, outside: true },
-  { name: "Sunshine Coast / Caloundra", lat: -26.8, lon: 153.13, outside: true },
-  { name: "Toowoomba", lat: -27.56, lon: 151.95, outside: true },
-];
 
 export const timeWindows = ["Morning", "Afternoon", "Flexible"] as const;

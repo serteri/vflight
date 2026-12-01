@@ -10,10 +10,10 @@ import {
   getQuote,
   maxExtraHours,
   minimumNoticeHours,
-  places,
   timeWindows,
   type CategoryId,
 } from "@/data/vflight";
+import type { Suburb } from "@/lib/suburbs";
 import { validateBooking } from "@/lib/validation";
 import FormField from "./FormField";
 import ServiceArea from "./ServiceArea";
@@ -51,14 +51,13 @@ function Step({ number, title, children }: { number: number; title: string; chil
 export default function BookingEstimator({ initialCategory = "professional" }: { initialCategory?: CategoryId }) {
   const [category, setCategory] = useState<CategoryId>(initialCategory);
   const [optionId, setOptionId] = useState(categories[initialCategory].options[0].id);
-  const [area, setArea] = useState("");
+  const [suburb, setSuburb] = useState<Suburb | null>(null);
   const [extraHours, setExtraHours] = useState(0);
   const { errors, status, submit, reset } = useFormSubmit("/api/booking");
 
-  const place = places.find((p) => p.name === area);
-  const quote = getQuote(category, optionId, place?.outside ?? false, extraHours)!;
-  const awaitingArea = quote.option.mobile && !place;
-  const travel = awaitingArea ? "Select an area" : formatPrice(quote.fee);
+  const quote = getQuote(category, optionId, suburb?.outside ?? false, extraHours)!;
+  const awaitingSuburb = quote.option.mobile && !suburb;
+  const travel = awaitingSuburb ? "Choose a suburb" : formatPrice(quote.fee);
 
   function chooseCategory(next: CategoryId) {
     setCategory(next);
@@ -91,7 +90,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
         e.preventDefault();
         const form = e.currentTarget;
         const fields = Object.fromEntries(new FormData(form));
-        void submit(form, { ...fields, category, optionId, area, extraHours: quote.hours }, validateBooking);
+        void submit(form, { ...fields, category, optionId, suburb: suburb?.label ?? "", extraHours: quote.hours }, validateBooking);
       }}
     >
       <div className="min-w-0 space-y-6 lg:col-span-8">
@@ -162,7 +161,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
         </Step>
 
         <Step number={2} title="Where do we set up?">
-          <ServiceArea mobile={quote.option.mobile} area={area} onAreaChange={setArea} errors={errors} />
+          <ServiceArea mobile={quote.option.mobile} suburb={suburb} onSuburbChange={setSuburb} errors={errors} />
         </Step>
 
         <Step number={3} title="Your details and preferred time">
@@ -216,7 +215,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
             )}
             <div className="flex justify-between gap-4">
               <dt>
-                <span className="block">{quote.option.mobile ? area || "Location" : "VFLIGHT Brisbane Base"}</span>
+                <span className="block">{quote.option.mobile ? suburb?.label ?? "Location" : "VFLIGHT Brisbane Base"}</span>
                 Travel fee
               </dt>
               <dd className="self-end text-slate-900 tabular-nums">{travel}</dd>
@@ -224,7 +223,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
             <div className="flex items-end justify-between gap-4 border-t border-slate-200 pt-4">
               <dt className="font-bold text-slate-900">
                 Estimated Total (AUD)
-                {awaitingArea && <span className="block text-xs font-normal text-slate-600">Before any travel fee</span>}
+                {awaitingSuburb && <span className="block text-xs font-normal text-slate-600">Before any travel fee</span>}
               </dt>
               <dd className="text-4xl font-bold text-slate-900 tabular-nums">{formatPrice(quote.total)}</dd>
             </div>
