@@ -1,0 +1,94 @@
+import { getQuote, isCategoryId, minimumNoticeHours, type CategoryId } from "@/data/vflight";
+
+export type Errors = Record<string, string>;
+type Result<T> = { ok: true; data: T } | { ok: false; errors: Errors };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE = /^\+?[\d\s()-]{8,20}$/;
+
+function text(input: Record<string, unknown>, key: string) {
+  const value = input[key];
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function asRecord(input: unknown): Record<string, unknown> {
+  return typeof input === "object" && input !== null ? (input as Record<string, unknown>) : {};
+}
+
+/** Brisbane time `hoursAhead` from now as "YYYY-MM-DDTHH:mm" (Queensland is UTC+10 all year). */
+export function brisbaneTime(hoursAhead = 0) {
+  return new Date(Date.now() + (10 + hoursAhead) * 60 * 60 * 1000).toISOString().slice(0, 16);
+}
+
+function checkEmail(email: string, errors: Errors) {
+  if (email.length > 200 || !EMAIL.test(email)) errors.email = "Enter a valid email address.";
+}
+
+export type Booking = {
+  category: CategoryId;
+  optionId: string;
+  outsideRadius: boolean;
+  extraHours: number;
+  name: string;
+  email: string;
+  phone: string;
+  preferredAt: string;
+  address: string;
+  notes: string;
+};
+
+export function validateBooking(input: unknown): Result<Booking> {
+  const raw = asRecord(input);
+  const errors: Errors = {};
+  const category = raw.category;
+  const optionId = text(raw, "optionId");
+  const outsideRadius = raw.outsideRadius === true;
+  const extraHours = typeof raw.extraHours === "number" ? raw.extraHours : 0;
+  const name = text(raw, "name");
+  const email = text(raw, "email");
+  const phone = text(raw, "phone");
+  const preferredAt = text(raw, "preferredAt");
+  const address = text(raw, "address");
+  const notes = text(raw, "notes");
+
+  if (!isCategoryId(category) || !getQuote(category, optionId, outsideRadius, extraHours)) {
+    errors.optionId = "Choose a session option.";
+  }
+  if (name.length < 2 || name.length > 100) errors.name = "Enter your full name.";
+  checkEmail(email, errors);
+  if (!PHONE.test(phone)) errors.phone = "Enter a valid phone number.";
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(preferredAt) || Number.isNaN(Date.parse(preferredAt))) {
+    errors.preferredAt = "Choose a preferred date and time.";
+  } else if (preferredAt < brisbaneTime(minimumNoticeHours)) {
+    errors.preferredAt = `Bookings must be at least ${minimumNoticeHours} hours in advance.`;
+  }
+  if (address.length < 2 || address.length > 200) errors.address = "Enter the booking address.";
+  if (notes.length > 2000) errors.notes = "Keep notes under 2000 characters.";
+
+  if (Object.keys(errors).length > 0 || !isCategoryId(category)) return { ok: false, errors };
+  return {
+    ok: true,
+    data: { category, optionId, outsideRadius, extraHours, name, email, phone, preferredAt, address, notes },
+  };
+}
+
+export type ContactMessage = { name: string; email: string; phone: string; message: string };
+
+export function validateContact(input: unknown): Result<ContactMessage> {
+  const raw = asRecord(input);
+  const errors: Errors = {};
+  const name = text(raw, "name");
+  const email = text(raw, "email");
+  const phone = text(raw, "phone");
+  const message = text(raw, "message");
+
+  if (name.length > 100) errors.name = "Keep your name under 100 characters.";
+  checkEmail(email, errors);
+  if (phone && !PHONE.test(phone)) errors.phone = "Enter a valid phone number or leave it blank.";
+  if (message.length < 10 || message.length > 3000) {
+    errors.message = "Write a message between 10 and 3000 characters.";
+  }
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return { ok: true, data: { name, email, phone, message } };
+}
