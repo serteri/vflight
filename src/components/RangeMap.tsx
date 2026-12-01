@@ -19,17 +19,13 @@ function position({ lat, lon }: { lat: number; lon: number }) {
 const points = places.map((p) => ({ ...p, ...position(p) }));
 
 /** Navigation-display view of the free travel radius around Brisbane CBD. */
-export default function RangeMap({ onChange }: { onChange?: (outside: boolean) => void }) {
+export default function RangeMap() {
   const [name, setName] = useState<string | null>(null);
   const target = points.find((p) => p.name === name);
-  const outside = target ? target.km > business.radiusKm : false;
+  const outside = target?.outside ?? false;
   const radius = business.radiusKm * SCALE;
 
-  function choose(next: string) {
-    setName(next);
-    const point = points.find((p) => p.name === next);
-    if (point) onChange?.(point.km > business.radiusKm);
-  }
+  const choose = setName;
 
   return (
     <div className="grid items-center gap-5 rounded-md border border-edge bg-black p-4 sm:grid-cols-[minmax(0,20rem)_1fr]">
@@ -59,7 +55,7 @@ export default function RangeMap({ onChange }: { onChange?: (outside: boolean) =
             <circle cx={p.x} cy={p.y} r="10" fill="transparent" />
             <path
               d={`M${p.x} ${p.y - 5}l5 5l-5 5l-5-5Z`}
-              className={p.name === name ? "fill-route" : p.km > business.radiusKm ? "fill-caution" : "fill-active"}
+              className={p.name === name ? "fill-route" : p.outside ? "fill-caution" : "fill-active"}
             />
           </g>
         ))}
@@ -80,7 +76,7 @@ export default function RangeMap({ onChange }: { onChange?: (outside: boolean) =
           {target ? (
             <>
               <p className="text-ink tabular-nums">
-                About {Math.round(target.km)} km from the CBD, bearing {String(target.bearing).padStart(3, "0")}°
+                {target.name}, bearing {String(target.bearing).padStart(3, "0")}° from the CBD
               </p>
               <p className={`mt-2 font-bold ${outside ? "text-caution" : "text-active"}`}>
                 {outside ? `${formatPrice(travelFee)} travel surcharge applies` : "No travel surcharge"}
@@ -93,7 +89,7 @@ export default function RangeMap({ onChange }: { onChange?: (outside: boolean) =
             </p>
           )}
         </div>
-        <p className="text-xs">Straight-line estimate. We confirm the surcharge with your booking.</p>
+        <p className="text-xs">Map positions are approximate. We confirm the surcharge with your booking.</p>
       </div>
     </div>
   );

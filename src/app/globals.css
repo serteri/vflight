@@ -52,6 +52,12 @@ h3 {
   }
 }
 
+@layer components {
+  .field-light {
+    @apply rounded-lg border-slate-300 bg-white text-slate-900 scheme-light placeholder:text-slate-500 hover:border-slate-400 focus:border-blue-600 aria-[invalid=true]:border-red-700;
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;

@@ -38,21 +38,23 @@ export default function HomePage() {
     <>
       <section className="relative isolate">
         <Image src={images.homeSlides[0].src} alt="" fill sizes="100vw" loading="eager" fetchPriority="high" className="-z-20 object-cover" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-deck via-deck/70 to-transparent" />
+        {/* Phones have text across the full width, so the overlay stays dense there. */}
+        <div className="absolute inset-0 -z-10 bg-slate-950/80 sm:bg-transparent sm:bg-linear-to-r sm:from-slate-950/95 sm:via-slate-950/75 sm:to-slate-950/30" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-linear-to-t from-slate-950/70 to-transparent" />
         <div className="container-page flex min-h-[70svh] flex-col justify-center py-16">
-          <h1 className="max-w-2xl text-5xl leading-[0.95] font-bold text-ink sm:text-7xl">
+          <h1 className="max-w-2xl text-5xl leading-[0.95] font-bold text-white drop-shadow-sm sm:text-7xl">
             The flight simulator that comes to your door
           </h1>
-          <p className="mt-5 max-w-md text-ink">
+          <p className="mt-5 max-w-md text-slate-200">
             A cockpit built inside a van, with a certified flight instructor supervising every flight. Based in
             Brisbane.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/book-a-session" className="btn btn-primary">
+            <Link href="/book-a-session" className="btn bg-blue-600 text-white hover:bg-blue-700">
               Book a session
             </Link>
-            <a href="#prices" className="btn btn-secondary">
-              See prices
+            <a href="#prices" className="btn border border-white/40 text-white backdrop-blur-sm hover:bg-white/10">
+              See pricing
             </a>
           </div>
         </div>

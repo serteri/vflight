@@ -1,4 +1,12 @@
-import { getQuote, isCategoryId, minimumNoticeHours, type CategoryId } from "@/data/vflight";
+import {
+  categories,
+  getQuote,
+  isCategoryId,
+  minimumNoticeHours,
+  places,
+  timeWindows,
+  type CategoryId,
+} from "@/data/vflight";
 
 export type Errors = Record<string, string>;
 type Result<T> = { ok: true; data: T } | { ok: false; errors: Errors };
@@ -32,8 +40,10 @@ export type Booking = {
   name: string;
   email: string;
   phone: string;
-  preferredAt: string;
+  area: string;
   address: string;
+  preferredDate: string;
+  timeWindow: string;
   notes: string;
 };
 
@@ -42,33 +52,59 @@ export function validateBooking(input: unknown): Result<Booking> {
   const errors: Errors = {};
   const category = raw.category;
   const optionId = text(raw, "optionId");
-  const outsideRadius = raw.outsideRadius === true;
   const extraHours = typeof raw.extraHours === "number" ? raw.extraHours : 0;
   const name = text(raw, "name");
   const email = text(raw, "email");
   const phone = text(raw, "phone");
-  const preferredAt = text(raw, "preferredAt");
+  const area = text(raw, "area");
   const address = text(raw, "address");
+  const preferredDate = text(raw, "preferredDate");
+  const timeWindow = text(raw, "timeWindow");
   const notes = text(raw, "notes");
+
+  const option = isCategoryId(category) ? categories[category].options.find((o) => o.id === optionId) : undefined;
+  const place = option?.mobile ? places.find((p) => p.name === area) : undefined;
+  // The surcharge always follows the chosen area; it is never accepted from the client.
+  const outsideRadius = place?.outside ?? false;
 
   if (!isCategoryId(category) || !getQuote(category, optionId, outsideRadius, extraHours)) {
     errors.optionId = "Choose a session option.";
   }
+  if (option?.mobile && !place) errors.area = "Choose the area where we should set up.";
   if (name.length < 2 || name.length > 100) errors.name = "Enter your full name.";
   checkEmail(email, errors);
   if (!PHONE.test(phone)) errors.phone = "Enter a valid phone number.";
-  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(preferredAt) || Number.isNaN(Date.parse(preferredAt))) {
-    errors.preferredAt = "Choose a preferred date and time.";
-  } else if (preferredAt < brisbaneTime(minimumNoticeHours)) {
-    errors.preferredAt = `Bookings must be at least ${minimumNoticeHours} hours in advance.`;
+  const knownWindow = (timeWindows as readonly string[]).includes(timeWindow);
+  if (!knownWindow) errors.timeWindow = "Choose a time window.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(preferredDate) || Number.isNaN(Date.parse(preferredDate))) {
+    errors.preferredDate = "Choose a preferred date.";
+  } else {
+    // Latest time in the window that could still be booked.
+    const latest = timeWindow === "Morning" ? "12:00" : "17:00";
+    if (`${preferredDate}T${latest}` < brisbaneTime(minimumNoticeHours)) {
+      errors.preferredDate = `Bookings must be at least ${minimumNoticeHours} hours in advance.`;
+    }
   }
-  if (address.length < 2 || address.length > 200) errors.address = "Enter the booking address.";
+  if (address.length > 200) errors.address = "Keep the address under 200 characters.";
   if (notes.length > 2000) errors.notes = "Keep notes under 2000 characters.";
 
   if (Object.keys(errors).length > 0 || !isCategoryId(category)) return { ok: false, errors };
   return {
     ok: true,
-    data: { category, optionId, outsideRadius, extraHours, name, email, phone, preferredAt, address, notes },
+    data: {
+      category,
+      optionId,
+      outsideRadius,
+      extraHours,
+      name,
+      email,
+      phone,
+      area: place?.name ?? "",
+      address,
+      preferredDate,
+      timeWindow,
+      notes,
+    },
   };
 }
 

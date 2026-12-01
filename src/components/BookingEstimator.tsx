@@ -1,71 +1,64 @@
 "use client";
 
 import { CircleCheck } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import {
-  business,
   categories,
   extraHourPrice,
   formatPrice,
   getQuote,
   maxExtraHours,
-  travelFee,
+  minimumNoticeHours,
+  places,
+  timeWindows,
   type CategoryId,
 } from "@/data/vflight";
 import { validateBooking } from "@/lib/validation";
 import FormField from "./FormField";
-import RangeMap from "./RangeMap";
+import ServiceArea from "./ServiceArea";
 import { useFormSubmit } from "./useFormSubmit";
 
-function Choice({
-  name,
-  checked,
-  onChange,
-  title,
-  detail,
-  aside,
-  disabled,
-}: {
-  name: string;
-  checked: boolean;
-  onChange: () => void;
-  title: string;
-  detail?: string;
-  aside?: string;
-  disabled?: boolean;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-3 rounded border border-edge bg-deck p-4 hover:border-body has-checked:border-active has-checked:bg-active/10 has-disabled:cursor-not-allowed has-disabled:opacity-50">
-      <input type="radio" name={name} checked={checked} onChange={onChange} disabled={disabled} className="accent-active" />
-      <span className="flex-1">
-        <span className="block font-medium text-ink">{title}</span>
-        {detail && <span className="block text-sm text-body">{detail}</span>}
-      </span>
-      {aside && <span className="font-semibold text-brand">{aside}</span>}
-    </label>
-  );
-}
+const toggleLabels: Record<CategoryId, string> = {
+  professional: "Professional Pilot Training",
+  private: "Joy Flight / Private Hire",
+};
 
-function Step({ title, children }: { title: string; children: React.ReactNode }) {
+const button =
+  "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-6 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60";
+
+const reassurance = [
+  "No payment required right now.",
+  "We'll call or SMS you to confirm your slot.",
+  "A secure Square payment link (card and Afterpay accepted) is sent on confirmation.",
+];
+
+function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
+  const id = `step-${number}`;
   return (
-    <fieldset className="card">
-      <legend className="sr-only">{title}</legend>
-      <p aria-hidden className="mb-4 font-display text-xl font-semibold text-ink">
+    <section aria-labelledby={id} className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+      <h2 id={id} className="mb-5 flex items-center gap-3 text-2xl font-semibold text-slate-900">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-base text-white">
+          {number}
+        </span>
         {title}
-      </p>
+      </h2>
       {children}
-    </fieldset>
+    </section>
   );
 }
 
 export default function BookingEstimator({ initialCategory = "professional" }: { initialCategory?: CategoryId }) {
   const [category, setCategory] = useState<CategoryId>(initialCategory);
   const [optionId, setOptionId] = useState(categories[initialCategory].options[0].id);
-  const [outside, setOutside] = useState(false);
+  const [area, setArea] = useState("");
   const [extraHours, setExtraHours] = useState(0);
   const { errors, status, submit, reset } = useFormSubmit("/api/booking");
 
-  const quote = getQuote(category, optionId, outside, extraHours)!;
+  const place = places.find((p) => p.name === area);
+  const quote = getQuote(category, optionId, place?.outside ?? false, extraHours)!;
+  const awaitingArea = quote.option.mobile && !place;
+  const travel = awaitingArea ? "Select an area" : formatPrice(quote.fee);
 
   function chooseCategory(next: CategoryId) {
     setCategory(next);
@@ -75,17 +68,15 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
 
   if (status === "sent") {
     return (
-      <div role="status" className="card mx-auto max-w-xl text-center">
-        <CircleCheck className="mx-auto size-12 text-brand" aria-hidden />
-        <h2 className="mt-4 text-2xl font-bold text-ink">Booking request received</h2>
-        <p className="mt-2 text-body">
-          This is a request, not a confirmed booking. We will contact you to confirm the time and arrange payment.
-        </p>
-        <p className="mt-6 tabular-nums text-body">
+      <div role="status" className="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+        <CircleCheck className="mx-auto size-12 text-green-700" aria-hidden />
+        <h2 className="mt-4 text-2xl font-bold text-slate-900">Booking request received</h2>
+        <p className="mt-2">This is a request, not a confirmed booking. We will contact you to confirm the time and arrange payment.</p>
+        <p className="mt-6">
           {categories[category].label} · {quote.option.label}
         </p>
-        <p className="mt-1 tabular-nums text-3xl font-bold text-brand">{formatPrice(quote.total)}</p>
-        <button type="button" className="btn btn-secondary mt-8" onClick={reset}>
+        <p className="mt-1 text-3xl font-bold text-slate-900 tabular-nums">{formatPrice(quote.total)}</p>
+        <button type="button" className={`${button} mt-8 bg-blue-600 text-white hover:bg-blue-700`} onClick={reset}>
           Make another request
         </button>
       </div>
@@ -95,47 +86,71 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
   return (
     <form
       noValidate
-      className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]"
+      className="grid items-start gap-6 lg:grid-cols-12"
       onSubmit={(e) => {
         e.preventDefault();
         const form = e.currentTarget;
         const fields = Object.fromEntries(new FormData(form));
-        void submit(form, { ...fields, category, optionId, outsideRadius: quote.fee > 0, extraHours: quote.hours }, validateBooking);
+        void submit(form, { ...fields, category, optionId, area, extraHours: quote.hours }, validateBooking);
       }}
     >
-      <div className="space-y-6">
-        <Step title="Who is flying?">
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(Object.keys(categories) as CategoryId[]).map((id) => (
-              <Choice
-                key={id}
-                name="categoryChoice"
-                title={categories[id].label}
-                checked={category === id}
-                onChange={() => chooseCategory(id)}
-              />
-            ))}
-          </div>
-        </Step>
+      <div className="min-w-0 space-y-6 lg:col-span-8">
+        <Step number={1} title="Choose experience and duration">
+          <fieldset>
+            <legend className="sr-only">Experience</legend>
+            <div className="grid gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-2">
+              {(Object.keys(categories) as CategoryId[]).map((id) => (
+                <label
+                  key={id}
+                  className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-3 text-center text-sm font-bold text-slate-700 has-checked:bg-white has-checked:text-blue-700 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-blue-600"
+                >
+                  <input
+                    type="radio"
+                    name="categoryChoice"
+                    className="sr-only"
+                    checked={category === id}
+                    onChange={() => chooseCategory(id)}
+                  />
+                  {toggleLabels[id]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <Step title="Session length">
-          <div className="grid gap-3">
-            {categories[category].options.map((o) => (
-              <Choice
-                key={o.id}
-                name="sessionChoice"
-                title={o.label}
-                detail={o.detail}
-                aside={formatPrice(o.price)}
-                checked={optionId === o.id}
-                onChange={() => setOptionId(o.id)}
-              />
-            ))}
-          </div>
+          <fieldset className="mt-5">
+            <legend className="sr-only">Package</legend>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {categories[category].options.map((o) => (
+                <label
+                  key={o.id}
+                  className="flex cursor-pointer flex-col rounded-xl border-2 border-slate-200 p-4 hover:border-slate-400 has-checked:border-blue-600 has-checked:bg-blue-50"
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-bold ${o.mobile ? "bg-blue-100 text-blue-800" : "bg-slate-200 text-slate-800"}`}
+                    >
+                      {o.mobile ? "We Come to You" : "Come to Us"}
+                    </span>
+                    <input
+                      type="radio"
+                      name="sessionChoice"
+                      className="mt-1 accent-blue-600"
+                      checked={optionId === o.id}
+                      onChange={() => setOptionId(o.id)}
+                    />
+                  </span>
+                  <span className="mt-3 font-bold text-slate-900">{o.label}</span>
+                  <span className="text-sm">{o.detail}</span>
+                  <span className="mt-auto pt-3 text-2xl font-bold text-slate-900 tabular-nums">{formatPrice(o.price)}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           {quote.option.extendable && (
-            <label className="mt-4 block text-sm font-medium">
+            <label className="mt-5 block max-w-xs text-sm font-medium text-slate-900">
               Additional hours ({formatPrice(extraHourPrice)} each)
-              <select className="field" value={extraHours} onChange={(e) => setExtraHours(Number(e.target.value))}>
+              <select className="field field-light" value={extraHours} onChange={(e) => setExtraHours(Number(e.target.value))}>
                 {Array.from({ length: maxExtraHours + 1 }, (_, n) => (
                   <option key={n} value={n}>
                     {n}
@@ -146,114 +161,98 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
           )}
         </Step>
 
-        <Step title="Where do we set up?">
-          {quote.option.mobile && (
-            <div className="mb-4">
-              <RangeMap onChange={setOutside} />
-            </div>
-          )}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Choice
-              name="locationChoice"
-              title={`Within ${business.radiusKm}km of Brisbane CBD`}
-              aside="$0"
-              disabled={!quote.option.mobile}
-              checked={quote.option.mobile && !outside}
-              onChange={() => setOutside(false)}
-            />
-            <Choice
-              name="locationChoice"
-              title={`Outside ${business.radiusKm}km of Brisbane CBD`}
-              aside={`+${formatPrice(travelFee)}`}
-              disabled={!quote.option.mobile}
-              checked={quote.option.mobile && outside}
-              onChange={() => setOutside(true)}
-            />
-          </div>
-          {!quote.option.mobile && (
-            <p className="mt-3 text-sm text-body">You are coming to us, so no travel fee applies.</p>
-          )}
+        <Step number={2} title="Where do we set up?">
+          <ServiceArea mobile={quote.option.mobile} area={area} onAreaChange={setArea} errors={errors} />
         </Step>
 
-        <Step title="Your details">
+        <Step number={3} title="Your details and preferred time">
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField name="name" label="Full Name" error={errors.name}>
+            <FormField name="name" label="Full Name" error={errors.name} light>
               {(c) => <input {...c} type="text" autoComplete="name" required />}
             </FormField>
-            <FormField name="email" label="Email" error={errors.email}>
+            <FormField name="email" label="Email" error={errors.email} light>
               {(c) => <input {...c} type="email" autoComplete="email" required />}
             </FormField>
-            <FormField name="phone" label="Phone" error={errors.phone}>
+            <FormField name="phone" label="Phone" error={errors.phone} light>
               {(c) => <input {...c} type="tel" autoComplete="tel" required />}
             </FormField>
-            <FormField name="preferredAt" label="Desired Date & Time (Brisbane)" error={errors.preferredAt}>
-              {(c) => <input {...c} type="datetime-local" required />}
+            <FormField name="preferredDate" label="Preferred Date" error={errors.preferredDate} light>
+              {(c) => <input {...c} type="date" required />}
             </FormField>
-            <FormField name="address" label="Booking Address" error={errors.address}>
-              {(c) => <input {...c} type="text" autoComplete="street-address" required />}
+            <FormField name="timeWindow" label="Preferred Time Window" error={errors.timeWindow} light>
+              {(c) => (
+                <select {...c} defaultValue="Flexible">
+                  {timeWindows.map((w) => (
+                    <option key={w}>{w}</option>
+                  ))}
+                </select>
+              )}
             </FormField>
             <div className="sm:col-span-2">
-              <FormField name="notes" label="Notes" error={errors.notes} optional>
-                {(c) => (
-                  <textarea
-                    {...c}
-                    rows={4}
-                    maxLength={2000}
-                    placeholder={`Package, aircraft type, parking access. Minimum age is ${business.minimumAge}.`}
-                  />
-                )}
+              <FormField name="notes" label="Experience Level / Notes" error={errors.notes} optional light>
+                {(c) => <textarea {...c} rows={4} maxLength={2000} placeholder="Licence or experience, aircraft type, package, parking access." />}
               </FormField>
             </div>
           </div>
         </Step>
       </div>
 
-      <aside aria-label="Estimate summary" className="card lg:sticky lg:top-24">
-        <h2 className="font-display text-xl font-semibold text-ink">Your estimate</h2>
-        <div aria-live="polite">
-          <dl className="mt-4 space-y-3 text-sm">
+      <aside aria-label="Booking summary" className="space-y-4 lg:sticky lg:top-28 lg:col-span-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/70 sm:p-6">
+          <h2 className="text-2xl font-semibold text-slate-900">Booking summary</h2>
+          <dl aria-live="polite" className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
               <dt>
-                {categories[category].label}
-                <span className="block text-body">
-                  {quote.option.label} · {quote.option.detail}
-                </span>
+                <span className="block font-bold text-slate-900">{toggleLabels[category]}</span>
+                {quote.option.label}
               </dt>
-              <dd className="tabular-nums">{formatPrice(quote.option.price)}</dd>
+              <dd className="text-slate-900 tabular-nums">{formatPrice(quote.option.price)}</dd>
             </div>
             {quote.hours > 0 && (
               <div className="flex justify-between gap-4">
                 <dt>Additional hours × {quote.hours}</dt>
-                <dd className="tabular-nums">{formatPrice(quote.extra)}</dd>
+                <dd className="text-slate-900 tabular-nums">{formatPrice(quote.extra)}</dd>
               </div>
             )}
             <div className="flex justify-between gap-4">
-              <dt>Travel surcharge</dt>
-              <dd className="tabular-nums">{formatPrice(quote.fee)}</dd>
+              <dt>
+                <span className="block">{quote.option.mobile ? area || "Location" : "VFLIGHT Brisbane Base"}</span>
+                Travel fee
+              </dt>
+              <dd className="self-end text-slate-900 tabular-nums">{travel}</dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4 border-t border-edge pt-4">
-              <dt className="font-semibold text-ink">Estimated Total</dt>
-              <dd className="tabular-nums text-3xl font-bold text-active">{formatPrice(quote.total)}</dd>
+            <div className="flex items-end justify-between gap-4 border-t border-slate-200 pt-4">
+              <dt className="font-bold text-slate-900">
+                Estimated Total (AUD)
+                {awaitingArea && <span className="block text-xs font-normal text-slate-600">Before any travel fee</span>}
+              </dt>
+              <dd className="text-4xl font-bold text-slate-900 tabular-nums">{formatPrice(quote.total)}</dd>
             </div>
           </dl>
+          {Object.keys(errors).length > 0 && (
+            <p role="alert" className="mt-4 text-sm text-red-700">
+              {errors.form ?? errors.optionId ?? "Please check the highlighted fields."}
+            </p>
+          )}
+          <button type="submit" className={`${button} mt-5 bg-blue-600 text-white hover:bg-blue-700`} disabled={status === "sending"}>
+            {status === "sending" ? "Sending…" : "Submit Booking Request"}
+          </button>
         </div>
-        <p className="mt-4 text-sm text-body">
-          We will contact you to confirm, then send a secure Square payment link. All major cards and Afterpay accepted.
-          Prices include GST.
-        </p>
-        {(errors.form || errors.optionId) && (
-          <p role="alert" className="mt-4 text-sm text-warning">
-            {errors.form ?? errors.optionId}
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-slate-700">
+          <h3 className="text-lg font-semibold text-slate-900">Payment and confirmation</h3>
+          <ul className="mt-2 list-disc space-y-1.5 pl-5">
+            {reassurance.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs">
+            Prices include GST. Book at least {minimumNoticeHours} hours ahead.{" "}
+            <Link href="/terms-and-conditions" className="font-bold text-blue-700 underline">
+              Terms and conditions
+            </Link>{" "}
+            apply.
           </p>
-        )}
-        {Object.keys(errors).length > 0 && !errors.form && (
-          <p role="alert" className="mt-4 text-sm text-warning">
-            Please check the highlighted fields.
-          </p>
-        )}
-        <button type="submit" className="btn btn-primary mt-5 w-full" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Book My Session"}
-        </button>
+        </div>
       </aside>
     </form>
   );

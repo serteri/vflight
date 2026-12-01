@@ -10,6 +10,8 @@ export const business = {
   localPhone: "0432 568 259",
   phoneHref: "tel:+61432568259",
   whatsappHref: "https://wa.me/61432568259",
+  localCallHref: "tel:0432568259",
+  smsHref: "sms:0432568259",
   email: "info@vflight.com.au",
   directionsHref: "https://www.google.com/maps/dir/?api=1&destination=Mitchelton+QLD+4053",
   facebook: "https://www.facebook.com/profile.php?id=100093046775384",
@@ -192,15 +194,23 @@ export const videos = {
 
 export const cbd = { lat: -27.4698, lon: 153.0251 };
 
-/** Approximate suburb centres, used only to illustrate the travel surcharge. */
+/**
+ * Service areas offered when booking. `outside` decides the travel surcharge;
+ * the coordinates are approximate and only place the marker on the map.
+ */
 export const places = [
-  { name: "Mitchelton", lat: -27.417, lon: 152.978 },
-  { name: "Cleveland", lat: -27.527, lon: 153.265 },
-  { name: "Redcliffe", lat: -27.23, lon: 153.1 },
-  { name: "Ipswich", lat: -27.614, lon: 152.76 },
-  { name: "Beenleigh", lat: -27.715, lon: 153.2 },
-  { name: "Caboolture", lat: -27.085, lon: 152.951 },
-  { name: "Southport", lat: -27.967, lon: 153.4 },
-  { name: "Caloundra", lat: -26.8, lon: 153.13 },
-  { name: "Toowoomba", lat: -27.56, lon: 151.95 },
+  { name: "Brisbane CBD", lat: -27.4698, lon: 153.0251, outside: false },
+  { name: "Mitchelton", lat: -27.417, lon: 152.978, outside: false },
+  { name: "Redcliffe", lat: -27.23, lon: 153.1, outside: false },
+  { name: "Cleveland", lat: -27.527, lon: 153.265, outside: false },
+  { name: "Ipswich", lat: -27.614, lon: 152.76, outside: false },
+  { name: "Beenleigh", lat: -27.715, lon: 153.2, outside: false },
+  { name: "Logan", lat: -27.639, lon: 153.109, outside: false },
+  { name: "North Lakes", lat: -27.224, lon: 153.017, outside: false },
+  { name: "Caboolture", lat: -27.085, lon: 152.951, outside: true },
+  { name: "Gold Coast / Southport", lat: -27.967, lon: 153.4, outside: true },
+  { name: "Sunshine Coast / Caloundra", lat: -26.8, lon: 153.13, outside: true },
+  { name: "Toowoomba", lat: -27.56, lon: 151.95, outside: true },
 ];
+
+export const timeWindows = ["Morning", "Afternoon", "Flexible"] as const;
