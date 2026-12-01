@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 export default function FearOfFlightPage() {
   return (
     <>
-      <PageTitle>Fear of Flight Package</PageTitle>
+      <PageTitle photo={images.homeSlides[0]} intro="Experience flight in a safe and controlled environment.">
+        Fear of Flight Package
+      </PageTitle>
       <Columns count={1}>
         <TextBlock photo={images.fear} title="Are you scared of flying?">
           <p>{'For someone who is scared of flying, the thought of getting on a real airplane can be overwhelming and anxiety-inducing. However, using a flight simulator can be a great way to help alleviate those fears and provide a sense of control and understanding.'}</p>

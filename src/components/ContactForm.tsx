@@ -44,7 +44,7 @@ export default function ContactForm() {
         {(c) => <textarea {...c} rows={6} maxLength={3000} required />}
       </FormField>
       {errors.form && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-warning">
           {errors.form}
         </p>
       )}

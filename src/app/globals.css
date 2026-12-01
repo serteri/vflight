@@ -1,12 +1,31 @@
 @import "tailwindcss";
 
+/* Colour roles follow flight-deck display convention:
+   cyan = selectable, green = active, amber = caution, magenta = route. */
 @theme inline {
-  --font-sans: var(--font-poppins), arial, sans-serif;
-  --color-brand: #2d44ad;
-  --color-brand-dark: #223485;
-  --color-header: #161616;
-  --color-ink: #1b1b1b;
-  --color-body: #5e5e5e;
+  --font-sans: var(--font-b612), verdana, sans-serif;
+  --font-display: var(--font-barlow), "arial narrow", sans-serif;
+  --color-deck: #0a1119;
+  --color-panel: #121c28;
+  --color-edge: #27384b;
+  --color-ink: #f2f6fa;
+  --color-body: #a9bbcd;
+  --color-brand: #38d5ee;
+  --color-active: #45df8b;
+  --color-caution: #ffb52e;
+  --color-route: #ee66dc;
+  --color-warning: #ff7a70;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
 }
 
 @layer components {
@@ -14,26 +33,26 @@
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
   }
   .card {
-    @apply border border-slate-200 bg-white p-6;
+    @apply rounded-md border border-edge bg-panel p-5 sm:p-6;
   }
-  .eyebrow {
-    @apply text-sm font-semibold uppercase tracking-wide text-brand;
+  .heading {
+    @apply font-display text-3xl font-semibold text-ink sm:text-4xl;
   }
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 px-6 py-3 text-center text-sm font-semibold uppercase tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded px-6 py-3 text-center text-sm font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply bg-brand text-white hover:bg-brand-dark;
+    @apply bg-brand text-deck hover:bg-white;
   }
   .btn-secondary {
-    @apply border border-brand text-brand hover:bg-brand hover:text-white;
+    @apply border border-edge bg-deck/70 text-ink hover:border-brand hover:text-brand;
   }
   .field {
-    @apply mt-1.5 w-full rounded border border-slate-300 bg-white px-3 py-2.5 text-base font-normal text-ink aria-[invalid=true]:border-red-700;
+    @apply mt-1.5 w-full rounded border border-edge bg-deck px-3 py-2.5 text-base font-normal text-ink placeholder:text-body/70 hover:border-body focus:border-brand aria-[invalid=true]:border-warning;
   }
 }
 
 :focus-visible {
-  outline: 2px solid #6378db;
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }

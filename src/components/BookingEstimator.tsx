@@ -14,6 +14,7 @@ import {
 } from "@/data/vflight";
 import { validateBooking } from "@/lib/validation";
 import FormField from "./FormField";
+import RangeMap from "./RangeMap";
 import { useFormSubmit } from "./useFormSubmit";
 
 function Choice({
@@ -34,8 +35,8 @@ function Choice({
   disabled?: boolean;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-300 bg-white p-4 has-checked:border-brand has-checked:bg-brand/5 has-disabled:cursor-not-allowed has-disabled:opacity-50">
-      <input type="radio" name={name} checked={checked} onChange={onChange} disabled={disabled} className="accent-brand" />
+    <label className="flex cursor-pointer items-center gap-3 rounded border border-edge bg-deck p-4 hover:border-body has-checked:border-active has-checked:bg-active/10 has-disabled:cursor-not-allowed has-disabled:opacity-50">
+      <input type="radio" name={name} checked={checked} onChange={onChange} disabled={disabled} className="accent-active" />
       <span className="flex-1">
         <span className="block font-medium text-ink">{title}</span>
         {detail && <span className="block text-sm text-body">{detail}</span>}
@@ -49,7 +50,7 @@ function Step({ title, children }: { title: string; children: React.ReactNode })
   return (
     <fieldset className="card">
       <legend className="sr-only">{title}</legend>
-      <p aria-hidden className="eyebrow mb-4">
+      <p aria-hidden className="mb-4 font-display text-xl font-semibold text-ink">
         {title}
       </p>
       {children}
@@ -103,7 +104,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
       }}
     >
       <div className="space-y-6">
-        <Step title="1 · Category">
+        <Step title="Who is flying?">
           <div className="grid gap-3 sm:grid-cols-2">
             {(Object.keys(categories) as CategoryId[]).map((id) => (
               <Choice
@@ -117,7 +118,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
           </div>
         </Step>
 
-        <Step title="2 · Session">
+        <Step title="Session length">
           <div className="grid gap-3">
             {categories[category].options.map((o) => (
               <Choice
@@ -145,7 +146,12 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
           )}
         </Step>
 
-        <Step title="3 · Location">
+        <Step title="Where do we set up?">
+          {quote.option.mobile && (
+            <div className="mb-4">
+              <RangeMap onChange={setOutside} />
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <Choice
               name="locationChoice"
@@ -169,7 +175,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
           )}
         </Step>
 
-        <Step title="4 · Your details">
+        <Step title="Your details">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField name="name" label="Full Name" error={errors.name}>
               {(c) => <input {...c} type="text" autoComplete="name" required />}
@@ -203,7 +209,7 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
       </div>
 
       <aside aria-label="Estimate summary" className="card lg:sticky lg:top-24">
-        <h2 className="eyebrow">Estimate</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">Your estimate</h2>
         <div aria-live="polite">
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
@@ -225,9 +231,9 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
               <dt>Travel surcharge</dt>
               <dd className="tabular-nums">{formatPrice(quote.fee)}</dd>
             </div>
-            <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-4">
+            <div className="flex items-baseline justify-between gap-4 border-t border-edge pt-4">
               <dt className="font-semibold text-ink">Estimated Total</dt>
-              <dd className="tabular-nums text-3xl font-bold text-brand">{formatPrice(quote.total)}</dd>
+              <dd className="tabular-nums text-3xl font-bold text-active">{formatPrice(quote.total)}</dd>
             </div>
           </dl>
         </div>
@@ -236,12 +242,12 @@ export default function BookingEstimator({ initialCategory = "professional" }: {
           Prices include GST.
         </p>
         {(errors.form || errors.optionId) && (
-          <p role="alert" className="mt-4 text-sm text-red-700">
+          <p role="alert" className="mt-4 text-sm text-warning">
             {errors.form ?? errors.optionId}
           </p>
         )}
         {Object.keys(errors).length > 0 && !errors.form && (
-          <p role="alert" className="mt-4 text-sm text-red-700">
+          <p role="alert" className="mt-4 text-sm text-warning">
             Please check the highlighted fields.
           </p>
         )}

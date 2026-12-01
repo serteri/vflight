@@ -187,3 +187,20 @@ export const videos = {
   ifr: { id: "1037298065", hash: "bfccffab6c", title: "IFR navigation video", ratio: "portrait" },
   joy: { id: "1064633032", hash: "448fb59cea", title: "Joy flight video", ratio: "wide" },
 } satisfies Record<string, Video>;
+
+/* ---------- Service area map ---------- */
+
+export const cbd = { lat: -27.4698, lon: 153.0251 };
+
+/** Approximate suburb centres, used only to illustrate the travel surcharge. */
+export const places = [
+  { name: "Mitchelton", lat: -27.417, lon: 152.978 },
+  { name: "Cleveland", lat: -27.527, lon: 153.265 },
+  { name: "Redcliffe", lat: -27.23, lon: 153.1 },
+  { name: "Ipswich", lat: -27.614, lon: 152.76 },
+  { name: "Beenleigh", lat: -27.715, lon: 153.2 },
+  { name: "Caboolture", lat: -27.085, lon: 152.951 },
+  { name: "Southport", lat: -27.967, lon: 153.4 },
+  { name: "Caloundra", lat: -26.8, lon: 153.13 },
+  { name: "Toowoomba", lat: -27.56, lon: 151.95 },
+];

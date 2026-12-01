@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 export default function RealismPackagePage() {
   return (
     <>
-      <PageTitle>Realism Package</PageTitle>
+      <PageTitle photo={images.realism[0]} intro="Real-life aviation rules, checklists and a debrief.">
+        Realism Package
+      </PageTitle>
       <Columns>
         {images.realism.map((photo) => (
           <Picture key={photo.src} photo={photo} />

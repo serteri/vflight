@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 export default function ProceduresPage() {
   return (
     <>
-      <PageTitle>Procedures</PageTitle>
+      <PageTitle photo={images.procedures[0]} intro="Emergency, standard and abnormal procedures on a panel matched to your aircraft.">
+        Procedures
+      </PageTitle>
       <Columns count={3}>
         <TextBlock photo={images.procedures[0]}>
           <p>

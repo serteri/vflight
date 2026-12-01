@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonStack, Columns, PageTitle, TextBlock, VimeoVideo } from "@/components/Blocks";
+import PriceBoard from "@/components/PriceBoard";
 import { images, videos } from "@/data/vflight";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function AboutJoyFlightsPage() {
   return (
     <>
-      <PageTitle>About Joy Flights</PageTitle>
+      <PageTitle photo={images.joy} intro="Take the controls with a certified flight instructor beside you.">
+        About Joy Flights
+      </PageTitle>
       <VimeoVideo video={videos.joy} />
       <Columns>
         <TextBlock photo={images.joy} title="Fly with a licensed pilot">
@@ -30,7 +33,8 @@ export default function AboutJoyFlightsPage() {
           </p>
         </TextBlock>
       </Columns>
-      <h2 className="text-center text-xl uppercase text-brand">Select a package below for more information</h2>
+      <PriceBoard ids={["private"]} />
+      <h2 className="heading container-page pt-10">Select a package below for more information</h2>
       <ButtonStack
         links={[
           { href: "/scenic-flight-experience", label: "Scenic Flight Experience" },

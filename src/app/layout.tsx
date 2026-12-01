@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { B612, Barlow_Semi_Condensed } from "next/font/google";
 import Footer from "@/components/Footer";
 import Navbar from "@/components/Navbar";
 import { business, categories, logo } from "@/data/vflight";
 import "./globals.css";
 
-const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight: ["400", "500", "600"] });
+// B612 was drawn for Airbus cockpit displays.
+const b612 = B612({ variable: "--font-b612", subsets: ["latin"], weight: ["400", "700"] });
+const barlow = Barlow_Semi_Condensed({ variable: "--font-barlow", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(business.url),
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "en_AU", siteName: business.name },
 };
 
-export const viewport: Viewport = { themeColor: "#161616" };
+export const viewport: Viewport = { themeColor: "#0a1119" };
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -46,8 +48,8 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-AU" className={`${poppins.variable} antialiased`}>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-body">
+    <html lang="en-AU" className={`${b612.variable} ${barlow.variable} antialiased`}>
+      <body className="flex min-h-screen flex-col bg-deck font-sans text-body">
         <a href="#main" className="btn btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50">
           Skip to content
         </a>

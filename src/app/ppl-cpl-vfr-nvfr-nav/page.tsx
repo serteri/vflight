@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 export default function VfrNavigationPage() {
   return (
     <>
-      <PageTitle>PPL &amp; CPL VFR/NVFR Navigation</PageTitle>
+      <PageTitle photo={images.vfrCockpit} intro="Day and night visual navigation over photogrammetric scenery.">
+        PPL &amp; CPL VFR/NVFR Navigation
+      </PageTitle>
       <Slideshow photos={images.vfrSlides} label="Real life and simulator comparison" priority />
       <p className="text-center">Please check the slide show above for real life to simulation comparison</p>
       <VimeoVideo video={videos.vfr} />

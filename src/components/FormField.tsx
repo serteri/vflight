@@ -29,7 +29,7 @@ export default function FormField({ name, label, error, optional, children }: Pr
         "aria-describedby": error ? errorId : undefined,
       })}
       {error && (
-        <p id={errorId} className="mt-1 text-sm text-red-700">
+        <p id={errorId} className="mt-1 text-sm text-warning">
           {error}
         </p>
       )}

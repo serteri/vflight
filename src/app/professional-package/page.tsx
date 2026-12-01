@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonStack, Columns, PageTitle, TextBlock } from "@/components/Blocks";
+import PriceBoard from "@/components/PriceBoard";
 import { images } from "@/data/vflight";
 
 export const metadata: Metadata = {
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
 export default function ProfessionalPackagePage() {
   return (
     <>
-      <PageTitle>For Pilots</PageTitle>
+      <PageTitle photo={images.proTop} intro="Flight test, proficiency check or skills and procedures, practised at your own place.">
+        For Pilots
+      </PageTitle>
       <Columns>
         <TextBlock photo={images.proTop}>
           <p>
@@ -44,7 +47,8 @@ export default function ProfessionalPackagePage() {
           </p>
         </TextBlock>
       </Columns>
-      <h2 className="text-center text-xl uppercase text-brand">Choose practice type below</h2>
+      <PriceBoard ids={["professional"]} />
+      <h2 className="heading container-page pt-10">Choose practice type below</h2>
       <ButtonStack
         links={[
           { href: "/ppl-cpl-vfr-nvfr-nav", label: "PPL & CPL VFR / NVFR Navigation" },
@@ -52,7 +56,7 @@ export default function ProfessionalPackagePage() {
           { href: "/procedures", label: "Procedures" },
         ]}
       />
-      <p className="container-page max-w-3xl pb-12 text-sm">
+      <p className="container-page mb-12 border-l-4 border-caution py-1 text-sm">
         Disclaimer: Although VFLIGHT SIMULATION Mobile Flight Simulator is meeting CASA certification requirements, it
         is not certified therefore pilots cannot log flight hours or recency on their logbooks.
       </p>

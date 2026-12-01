@@ -11,7 +11,9 @@ export const metadata: Metadata = {
 export default function ScenicFlightPage() {
   return (
     <>
-      <PageTitle>Scenic Flights</PageTitle>
+      <PageTitle photo={images.scenic[0]} intro="Famous landmarks and exotic locations from the pilot seat.">
+        Scenic Flights
+      </PageTitle>
       <Columns>
         {images.scenic.map((photo) => (
           <Picture key={photo.src} photo={photo} />

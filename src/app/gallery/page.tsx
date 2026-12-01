@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 export default function GalleryPage() {
   return (
     <>
-      <PageTitle>Photo Gallery</PageTitle>
+      <PageTitle photo={images.homeSlides[4]} intro="The cockpit, the van and our flights.">
+        Photo Gallery
+      </PageTitle>
       <div className="pb-10">
-        <Slideshow photos={images.gallery} label="Photo gallery" priority />
+        <Slideshow photos={images.gallery} label="Photo gallery" thumbnails priority />
       </div>
     </>
   );

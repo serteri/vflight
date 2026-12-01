@@ -19,7 +19,9 @@ const practice = [
 export default function IfrNavigationPage() {
   return (
     <>
-      <PageTitle>IFR Navigation</PageTitle>
+      <PageTitle photo={images.ifr} intro="Approaches, holds and instrument scan with current navigation data.">
+        IFR Navigation
+      </PageTitle>
       <Columns>
         <TextBlock photo={images.ifr}>
           <p>
